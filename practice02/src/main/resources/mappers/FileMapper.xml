@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.practice.practice02.mapper.FileMapper">
+
+    <insert id = "insertFile" parameterType="com.practice.practice02.VO.FileVO">
+        INSERT INTO file_info (board_id, original_name, saved_name, saved_path, size, extension)
+        VALUES (#{boardId}, #{originalName}, #{savedName}, #{savedPath}, #{size}, #{extension});
+    </insert>    
+
+    <select id ="selectFilesByBoardId" parameterType="int" resultType="com.practice.practice02.VO.FileVO">
+        SELECT id, board_id As boardId, original_name As originalName,
+               saved_name As savedName, saved_path As savedPath,
+               size, extension
+        FROM file_info
+        WHERE board_id = #{boardId}
+    </select>
+
+</mapper>

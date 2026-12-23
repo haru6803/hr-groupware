@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<!-- 조직도 전용 HTML 템플릿 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- [추가] 조직도 페이지 타이틀 -->
+    <title>조직도 | ES그룹 사내 포털</title>
+    <link rel="stylesheet" th:href="@{/css/main_style.css}" href="/css/main_style.css" />
+    <link rel="stylesheet" th:href="@{/css/approval_style.css}" href="/css/approval_style.css" />
+</head>
+
+<body>
+    <div class="es-wrapper">
+        <header class="es-header">
+            <a class="es-brand" th:href="@{/}" href="/">
+                <span class="es-logo">ES</span>
+                <span class="es-brand-text">
+                    <strong>ES그룹 사내 포털</strong>
+                    <small>결재 · 근태 · 공지/자료 게시판</small>
+                </span>
+            </a>
+
+            <!-- [추가] 상단 네비게이션 (조직도 / 전자결재 메뉴 분리) -->
+            <nav class="es-nav" aria-label="주요 메뉴">
+                <a class="es-nav-link" th:href="@{/board}" href="/board">게시판</a>
+                <a class="es-nav-link" th:href="@{/org}" href="/org">조직도</a>
+                <a class="es-nav-link" th:href="@{/approval}" href="/approval">전자결재</a>
+                <a class="es-nav-link" th:href="@{/attendance}" href="/attendance">근태관리</a>
+                <a class="es-nav-link" th:href="@{/users/join}" href="/users/join">회원가입</a>
+                <a class="es-btn es-btn-primary" sec:authorize="isAnonymous()" th:href="@{/users/login}"
+                    href="/users/login">로그인</a>
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                    style="display: inline;">
+                    <button type="submit" class="es-btn es-btn-primary">로그아웃</button>
+                </form>
+            </nav>
+        </header>
+
+        <main>
+            <!-- [추가] 조직도 상단 안내 배너 -->
+            <section class="es-org-banner">
+                <div>
+                    <span class="es-badge">ORGANIZATION CHART</span>
+                    <h1>ES그룹 조직도</h1>
+                    <p>부서 계층 구조와 각 조직 소속 임직원(상위 직급 우선)을 한눈에 확인합니다.</p>
+                </div>
+                <a class="es-btn es-btn-secondary" th:href="@{/}" href="/">← 포털 메인으로</a>
+            </section>
+
+            <!-- [추가] 조직도 도식 영역 -->
+            <section class="es-diagram-wrap" aria-label="조직도 도식">
+                <div class="es-diagram-canvas">
+
+                    <!-- [추가] 부서 및 직책 연결선 SVG 레이어 -->
+                    <svg class="es-org-lines" viewBox="0 0 1320 760" preserveAspectRatio="none" aria-hidden="true">
+                        <line x1="295" y1="58" x2="665" y2="58" />
+                        <line x1="480" y1="58" x2="480" y2="380" />
+                        <line x1="295" y1="95" x2="295" y2="345" />
+                        <line x1="135" y1="215" x2="295" y2="215" />
+                        <line x1="140" y1="345" x2="310" y2="345" />
+                        <line x1="140" y1="345" x2="140" y2="380" />
+                        <line x1="310" y1="345" x2="310" y2="380" />
+                        <line x1="665" y1="95" x2="665" y2="215" />
+                        <polyline points="715,95 715,135 810,135" fill="none" />
+                        <line x1="955" y1="135" x2="1010" y2="135" />
+                        <line x1="665" y1="268" x2="665" y2="345" />
+                        <line x1="615" y1="345" x2="735" y2="345" />
+                        <line x1="615" y1="345" x2="615" y2="380" />
+                        <line x1="735" y1="345" x2="735" y2="380" />
+                        <line x1="730" y1="242" x2="1225" y2="242" />
+                        <line x1="885" y1="242" x2="885" y2="380" />
+                        <line x1="1055" y1="242" x2="1055" y2="380" />
+                        <line x1="1225" y1="242" x2="1225" y2="380" />
+                    </svg>
+
+                    <!-- [추가] 대표이사 노드 -->
+                    <div class="es-node-box es-node-exec" style="left: 215px; top: 20px; width: 160px;">
+                        <div class="es-node-title">대표이사</div>
+                        <ul class="es-member-list" th:if="${deptGroups['경영총괄'] != null}">
+                            <li th:each="m : ${deptGroups['경영총괄']}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">장은성 (대표이사)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 사장 노드 -->
+                    <div class="es-node-box es-node-exec" style="left: 585px; top: 20px; width: 160px;">
+                        <div class="es-node-title">사장</div>
+                        <ul class="es-member-list" th:if="${deptGroups['경영기획실'] != null}">
+                            <li th:each="m : ${deptGroups['경영기획실']}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">유지민 (사장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 경영기획팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 810px; top: 92px; width: 145px;"
+                        th:with="members=${deptGroups['경영기획팀']}">
+                        <div class="es-node-title">경영기획팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">한주원 (차장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 비서실 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 1010px; top: 92px; width: 140px;"
+                        th:with="members=${deptGroups['비서실']}">
+                        <div class="es-node-title">비서실</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">박시원 (대리)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 인사팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 15px; top: 155px; width: 140px;"
+                        th:with="members=${deptGroups['인사팀']}">
+                        <div class="es-node-title">인사팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">신수아 (과장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 영업부서 노드 -->
+                    <div class="es-node-box es-node-division" style="left: 600px; top: 215px; width: 130px;">
+                        <div class="es-node-title">영업부서</div>
+                    </div>
+
+                    <!-- [추가] 재무회계팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 70px; top: 380px; width: 140px;"
+                        th:with="members=${deptGroups['재무회계팀']}">
+                        <div class="es-node-title">재무회계팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">박도윤 (이사)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 마케팅팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 240px; top: 380px; width: 140px;"
+                        th:with="members=${deptGroups['마케팅팀']}">
+                        <div class="es-node-title">마케팅팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">윤지안 (차장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 고객지원팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 410px; top: 380px; width: 140px;"
+                        th:with="members=${deptGroups['고객지원팀']}">
+                        <div class="es-node-title">고객지원팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">임하윤 (차장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 영업1팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 565px; top: 380px; width: 105px;"
+                        th:with="members=${deptGroups['영업1팀']}">
+                        <div class="es-node-title">영업1팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">조은우 (차장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 영업2팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 685px; top: 380px; width: 105px;"
+                        th:with="members=${deptGroups['영업2팀']}">
+                        <div class="es-node-title">영업2팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">백승현 (대리)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 서비스기획팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 810px; top: 380px; width: 150px;"
+                        th:with="members=${deptGroups['서비스기획팀']}">
+                        <div class="es-node-title">서비스기획팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">강서윤 (부장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 플랫폼개발팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 980px; top: 380px; width: 150px;"
+                        th:with="members=${deptGroups['플랫폼개발팀']}">
+                        <div class="es-node-title">플랫폼개발팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">최지우 (부장)
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- [추가] 인프라운영팀 노드 -->
+                    <div class="es-node-box es-node-dept" style="left: 1150px; top: 380px; width: 150px;"
+                        th:with="members=${deptGroups['인프라운영팀']}">
+                        <div class="es-node-title">인프라운영팀</div>
+                        <ul class="es-member-list" th:if="${members != null}">
+                            <li th:each="m : ${members}"
+                                th:text="${m.username + (m.position != null ? ' (' + m.position + ')' : '')}">장시우 (차장)
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+
+        <footer class="es-footer">
+            <span>© ES그룹 사내 포털</span>
+            <!-- [추가] 푸터 문구 -->
+            <span>ES그룹 조직도</span>
+        </footer>
+    </div>
+</body>
+
+</html>

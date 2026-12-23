@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<!-- [수정] Spring Security Thymeleaf 네임스페이스 선언 추가 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${post != null ? post.title + ' | 공지 / 자료 게시판' : '게시글 상세'}">게시글 상세 | ES그룹 사내 포털</title>
+    <link rel="stylesheet" th:href="@{/css/main_style.css}" href="/css/main_style.css" />
+    <style>
+        .detail-card {
+            margin: 24px 0 36px;
+            padding: 24px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            border-radius: 14px;
+            background: #ffffff;
+        }
+
+        .detail-header {
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            margin: 10px 0 12px;
+            font-size: 1.5rem;
+        }
+
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .detail-content {
+            min-height: 180px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            font-size: 0.98rem;
+        }
+
+        .detail-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(15, 23, 42, 0.1);
+        }
+
+        /* [추가] 삭제 폼 인라인 정렬 */
+        .detail-delete-form {
+            display: inline;
+            margin: 0;
+        }
+
+        /* [추가] 상세 화면 내 인라인 수정 폼 스타일 */
+        .detail-edit-form {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .detail-edit-form.open {
+            display: block;
+        }
+
+        .detail-edit-field {
+            margin-bottom: 14px;
+        }
+
+        .detail-edit-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .detail-edit-input,
+        .detail-edit-select,
+        .detail-edit-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #ffffff;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="es-wrapper">
+        <header class="es-header">
+            <a class="es-brand" th:href="@{/}" href="/">
+                <span class="es-logo">ES</span>
+                <span class="es-brand-text">
+                    <strong>ES그룹 사내 포털</strong>
+                    <small>결재 · 근태 · 공지/자료 게시판</small>
+                </span>
+            </a>
+
+            <nav class="es-nav" aria-label="주요 메뉴">
+                <a class="es-nav-link" th:href="@{/board}" href="/board">게시판</a>
+                <a class="es-nav-link" th:href="@{/approval}" href="/approval">전자결재</a>
+                <a class="es-nav-link" th:href="@{/attendance}" href="/attendance">근태관리</a>
+                <a class="es-btn es-btn-primary" th:href="@{/users/join}" href="/users/join">회원가입</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="detail-card" th:if="${post != null}">
+                <div class="detail-header">
+                    <span class="es-badge" th:text="${post.typeName}">공지</span>
+                    <h1 class="detail-title" th:text="${post.title}">게시글 제목</h1>
+                    <div class="detail-meta">
+                        <span>글 번호: <strong th:text="${post.id}">1</strong></span>
+                        <span>사번: <strong th:text="${post.empNum}">B00000</strong></span>
+                        <span>작성자: <strong th:text="${post.userName}">작성자</strong></span>
+                        <span>작성일: <strong th:text="${post.createdAt}">2026-12-05</strong></span>
+                    </div>
+                </div>
+
+
+
+                <div id="detailViewArea">
+                    <div class="detail-content" th:text="${post.content}">게시글 본문 내용</div>
+
+                    <!-- 첨부파일 목록 표시 및 다운로드 -->
+                    <div th:if="${post.fileList != null and !#lists.isEmpty(post.fileList)}" style="margin-top: 20px;">
+                        <strong>첨부파일</strong>
+                        <ul style="margin: 8px 0 0; padding-left: 20px;">
+                            <li th:each="file : ${post.fileList}" style="margin-bottom: 6px;">
+                                <a th:href="@{/board/file/download(savedName=${file.savedName}, originalName=${file.originalName})}"
+                                    th:text="${file.originalName}">첨부파일명</a>
+                            </li>
+                        </ul>
+                    </div>
+
+
+
+                    <div class="detail-actions">
+                        <!-- 작성자 본인(#authentication.name == post.empNum) 또는 관리자(ROLE_ADMIN)일 때만 수정/삭제 버튼 표시 -->
+                        <th:block sec:authorize="isAuthenticated()"
+                            th:if="${#authentication.name == post.empNum or #authorization.expression('hasRole(''ADMIN'')')}">
+                            <!-- 별도 페이지 이동 대신 상세 화면 내 수정 폼을 여는 버튼 생성-->
+                            <button type="button" class="es-btn es-btn-primary" id="openEditBtn">수정</button>
+                            <form class="detail-delete-form" th:action="@{/board/delete}" action="/board/delete"
+                                method="post" onsubmit="return confirm('정말 이 게시글을 삭제하시겠습니까?');">
+                                <input type="hidden" name="id" th:value="${post.id}" />
+                                <button type="submit" class="es-btn es-btn-secondary">삭제</button>
+                            </form>
+                        </th:block>
+                        <a class="es-btn es-btn-secondary" th:href="@{/board}" href="/board">목록으로</a>
+                    </div>
+                </div>
+
+                <!-- 작성자 본인 또는 관리자일 때 상세 화면 안에서 바로 수정하는 폼 -->
+                <form class="detail-edit-form" id="detailEditForm" sec:authorize="isAuthenticated()"
+                    th:if="${#authentication.name == post.empNum or #authorization.expression('hasRole(''ADMIN'')')}"
+                    th:action="@{/board/update}" action="/board/update" method="post">
+                    <input type="hidden" name="id" th:value="${post.id}" />
+
+                    <div class="detail-edit-field">
+                        <label for="editTypeName">게시글 유형 (typeName)</label>
+                        <select id="editTypeName" name="typeName" class="detail-edit-select" required>
+                            <option value="공지" th:selected="${post.typeName == '공지'}">공지</option>
+                            <option value="자료" th:selected="${post.typeName == '자료'}">자료</option>
+                            <option value="일반" th:selected="${post.typeName == '일반'}">일반</option>
+                        </select>
+                    </div>
+
+                    <div class="detail-edit-field">
+                        <label for="editTitle">제목 (title)</label>
+                        <input type="text" id="editTitle" name="title" class="detail-edit-input"
+                            th:value="${post.title}" required />
+                    </div>
+
+                    <div class="detail-edit-field">
+                        <label for="editContent">내용 (content)</label>
+                        <textarea id="editContent" name="content" rows="8" class="detail-edit-textarea"
+                            th:text="${post.content}" required></textarea>
+                    </div>
+
+                    <div class="detail-actions">
+                        <button type="button" class="es-btn es-btn-secondary" id="cancelEditBtn">취소</button>
+                        <button type="submit" class="es-btn es-btn-primary">수정 완료</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="detail-card" th:if="${post == null}">
+                <p>해당 게시글을 찾을 수 없습니다.</p>
+                <div class="detail-actions">
+                    <a class="es-btn es-btn-secondary" th:href="@{/board}" href="/board">목록으로</a>
+                </div>
+            </section>
+
+
+
+
+        </main>
+
+        <footer class="es-footer">
+            <span>© ES그룹 사내 포털</span>
+            <span>회원가입 · 전자결재 · 근태관리 · 공지/자료 게시판</span>
+        </footer>
+    </div>
+
+
+
+
+
+    <!-- 상세 화면 내 인라인 수정 폼 열기/취소 스크립트 -->
+    <script>
+        const openEditBtn = document.getElementById("openEditBtn");
+        const cancelEditBtn = document.getElementById("cancelEditBtn");
+        const detailViewArea = document.getElementById("detailViewArea");
+        const detailEditForm = document.getElementById("detailEditForm");
+
+        if (openEditBtn && detailViewArea && detailEditForm) {
+            openEditBtn.addEventListener("click", () => {
+                detailViewArea.style.display = "none";
+                detailEditForm.classList.add("open");
+            });
+        }
+
+        if (cancelEditBtn && detailViewArea && detailEditForm) {
+            cancelEditBtn.addEventListener("click", () => {
+                detailEditForm.classList.remove("open");
+                detailViewArea.style.display = "";
+            });
+        }
+    </script>
+</body>
+
+</html>

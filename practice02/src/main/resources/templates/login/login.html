@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<!-- [변경] Spring Security Thymeleaf 네임스페이스 선언 추가 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>로그인 | ES그룹 사내 포털</title>
+    <link rel="stylesheet" th:href="@{/css/main_style.css}" href="/css/main_style.css" />
+    <style>
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 200px);
+            padding: 40px 16px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 36px 32px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-header h1 {
+            margin: 10px 0 6px;
+            font-size: 1.65rem;
+        }
+
+        .login-header p {
+            margin: 0;
+            font-size: 0.92rem;
+            opacity: 0.75;
+        }
+
+        .login-field {
+            margin-bottom: 16px;
+        }
+
+        .login-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .login-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 14px;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #ffffff;
+            transition: border-color 0.2s;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: #1e3a8a;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            font-size: 0.86rem;
+        }
+
+        .login-remember {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .login-submit-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #1e3a8a;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .login-submit-btn:hover {
+            background: #172e6e;
+        }
+
+        .login-footer-links {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(15, 23, 42, 0.08);
+            text-align: center;
+            font-size: 0.88rem;
+        }
+
+        .login-footer-links a {
+            color: #1e3a8a;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .login-footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .login-alert {
+            display: none;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            font-size: 0.86rem;
+            text-align: center;
+        }
+
+        /* 로그인 화면 상단 네비게이션의 회원가입 버튼 강조 해제 */
+        .es-header .es-nav a[href*="/users/join"] {
+            background: transparent !important;
+            border: none !important;
+            color: inherit !important;
+            font-weight: 500 !important;
+            box-shadow: none !important;
+            padding: 8px 12px !important;
+        }
+
+        .es-header .es-nav a[href*="/users/join"]:hover {
+            text-decoration: underline;
+            background: transparent !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="es-wrapper">
+        <header class="es-header">
+            <a class="es-brand" th:href="@{/}" href="/">
+                <span class="es-logo">ES</span>
+                <span class="es-brand-text">
+                    <strong>ES그룹 사내 포털</strong>
+                    <small>결재 · 근태 · 공지/자료 게시판</small>
+                </span>
+            </a>
+
+            <nav class="es-nav" aria-label="주요 메뉴">
+                <a class="es-nav-link" th:href="@{/board}" href="/board">게시판</a>
+                <a class="es-nav-link" th:href="@{/approval}" href="/approval">전자결재</a>
+                <a class="es-nav-link" th:href="@{/attendance}" href="/attendance">근태관리</a>
+                <a class="es-btn es-btn-primary" th:href="@{/users/join}" href="/users/join">회원가입</a>
+                <!-- [변경] 비로그인 상태일 때만 상단 로그인 버튼 표시 -->
+                <a class="es-btn es-btn-primary" sec:authorize="isAnonymous()" th:href="@{/users/login}"
+                    href="/users/login">로그인</a>
+                <!-- [추가] 로그인 상태일 때 상단 로그인 버튼 대신 로그아웃 버튼 표시 -->
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                    style="display: inline;">
+                    <!-- [추가] 로그인 상태 전환용 로그아웃 제출 버튼 -->
+                    <button type="submit" class="es-btn es-btn-primary">로그아웃</button>
+                </form>
+            </nav>
+        </header>
+
+        <main class="login-container">
+            <section class="login-card" aria-label="사내 포털 로그인">
+                <div class="login-header">
+                    <span class="es-badge">LOGIN</span>
+                    <!-- [변경] 로그인 상태일 때 카드 제목을 로그아웃으로 전환 -->
+                    <h1 sec:authorize="isAnonymous()">사내 포털 로그인</h1>
+                    <!-- [추가] 로그인 상태 카드 제목 -->
+                    <h1 sec:authorize="isAuthenticated()">사내 포털 로그아웃</h1>
+                    <!-- [변경] 로그인 상태일 때 안내 문구 전환 -->
+                    <p sec:authorize="isAnonymous()">사번과 비밀번호를 입력해 주세요.</p>
+                    <!-- [추가] 로그인 상태 안내 문구 -->
+                    <p sec:authorize="isAuthenticated()">현재 로그인되어 있습니다. 로그아웃 버튼을 눌러 종료하세요.</p>
+                </div>
+
+                <!-- 백엔드 연동 전 프론트 테스트용 안내 메시지 -->
+                <div id="loginAlert" class="login-alert"></div>
+
+                <!-- 추후 RequestUsersDto 바인딩을 위한 name="empNum", name="pass" 설정 -->
+                <!-- [변경] 비로그인 상태일 때만 로그인 폼 표시 -->
+                <form id="loginForm" sec:authorize="isAnonymous()" th:action="@{/login}" action="/login" method="post">
+                    <div class="login-field">
+                        <label for="empNum">사번</label>
+                        <input type="text" id="empNum" name="empNum" class="login-input" placeholder="예: B00050"
+                            autocomplete="off" required />
+                    </div>
+
+                    <div class="login-field">
+                        <label for="pass">비밀번호</label>
+                        <input type="password" id="pass" name="password" class="login-input" placeholder="비밀번호를 입력하세요"
+                            autocomplete="off" required />
+                    </div>
+
+                    <div class="login-options">
+                        <label class="login-remember">
+                            <input type="checkbox" id="rememberEmpNum" />
+                            <span>사번 저장</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="login-submit-btn">로그인</button>
+                </form>
+
+                <!-- [추가] 로그인 상태일 때 로그인 폼 대신 로그아웃 버튼 폼 표시 -->
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post">
+                    <!-- [추가] 로그인 창 중앙 로그아웃 제출 버튼 -->
+                    <button type="submit" class="login-submit-btn">로그아웃</button>
+                </form>
+
+                <div class="login-footer-links">
+                    <span>계정이 없으신가요? </span>
+                    <a th:href="@{/users/join}" href="/users/join">회원가입</a>
+                </div>
+            </section>
+        </main>
+
+        <footer class="es-footer">
+            <span>© ES그룹 사내 포털</span>
+            <span>로그인 · 전자결재 · 근태관리 · 공지/자료 게시판</span>
+        </footer>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById("loginForm");
+        const empNumInput = document.getElementById("empNum");
+        const passInput = document.getElementById("pass");
+        const rememberCheckbox = document.getElementById("rememberEmpNum");
+        const loginAlert = document.getElementById("loginAlert");
+
+        // 페이지 로드 시 저장된 사번 불러오기
+        window.addEventListener("DOMContentLoaded", () => {
+            const savedEmpNum = localStorage.getItem("savedEmpNum");
+            if (savedEmpNum) {
+                empNumInput.value = savedEmpNum;
+                rememberCheckbox.checked = true;
+            }
+        });
+
+
+
+
+        const empNum = empNumInput.value.trim();
+        const pass = passInput.value.trim();
+
+        if (!empNum || !pass) {
+            loginAlert.textContent = "사번과 비밀번호를 모두 입력해 주세요.";
+            loginAlert.style.display = "block";
+            return;
+        }
+
+        if (rememberCheckbox.checked) {
+            localStorage.setItem("savedEmpNum", empNum);
+        } else {
+            localStorage.removeItem("savedEmpNum");
+        }
+
+        loginAlert.style.display = "none";
+
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>회원 상세 정보</title>
+</head>
+
+<body>
+    <h1>회원 상세 정보</h1>
+
+    <!-- th:if: 컨트롤러에서 model.addAttribute("user", ...)로 데이터를 넘겼을 때만 영역 표시 (새 개념: 조건부 렌더링) -->
+    <div th:if="${user != null}">
+        <p>
+            <strong>사번:</strong>
+            <span th:text="${user.empNum}">ES001</span>
+        </p>
+        <p>
+            <strong>사번(이름):</strong>
+            <!-- th:text="${user.username}": 모델에 담긴 객체의 username 게터를 호출해 텍스트 출력 -->
+            <span th:text="${user.username}">장은성</span>
+        </p>
+
+        <p>
+            <strong>직급:</strong>
+            <span th:text="${user.position}">사원</span>
+        </p>
+        <p>
+            <strong>부서:</strong>
+            <span th:text="${user.dept}">개발팀</span>
+        </p>
+        <p>
+            <strong>전화번호:</strong>
+            <span th:text="${user.tel}">010-5555-5555</span>
+        </p>
+        <p>
+            <strong>이메일:</strong>
+            <span th:text="${user.email}">jang@esgroup.com</span>
+        </p>
+    </div>
+
+    <!-- 회원 데이터가 없을 때 보여줄 대체 화면 -->
+    <div th:if="${user == null}">
+        <p>표시할 회원 정보가 없습니다.</p>
+    </div>
+
+    <a th:href="@{/}">메인으로 돌아가기</a>
+</body>
+
+</html>

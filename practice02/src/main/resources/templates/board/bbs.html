@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<!-- [변경] Spring Security Thymeleaf 네임스페이스 선언 추가 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>공지 / 자료 게시판 | ES그룹 사내 포털</title>
+    <link rel="stylesheet" th:href="@{/css/main_style.css}" href="/css/main_style.css" />
+    <style>
+        .bbs-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            margin: 24px 0 20px;
+        }
+
+        .bbs-top-bar h1 {
+            margin: 6px 0 4px;
+            font-size: 1.75rem;
+        }
+
+        .bbs-top-bar p {
+            margin: 0;
+            opacity: 0.8;
+        }
+
+        .bbs-top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bbs-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .bbs-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .bbs-tab {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            background: #ffffff;
+            color: inherit;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .bbs-tab.active {
+            background: #1e3a8a;
+            border-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .bbs-search-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .bbs-input,
+        .bbs-select,
+        .bbs-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid rgba(15, 23, 42, 0.18);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: #ffffff;
+        }
+
+        .bbs-search-group .bbs-input {
+            width: 220px;
+        }
+
+        .bbs-table-wrap {
+            overflow-x: auto;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            border-radius: 12px;
+            background: #ffffff;
+        }
+
+        .bbs-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.94rem;
+        }
+
+        .bbs-table th,
+        .bbs-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            vertical-align: middle;
+        }
+
+        .bbs-table th {
+            background: rgba(15, 23, 42, 0.03);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .bbs-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .bbs-title-link {
+            font-weight: 600;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .bbs-title-link:hover {
+            text-decoration: underline;
+        }
+
+        .bbs-type-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(30, 58, 138, 0.1);
+            color: #1e3a8a;
+        }
+
+        .bbs-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin: 22px 0 32px;
+        }
+
+        .bbs-page-btn {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(15, 23, 42, 0.15);
+            background: #ffffff;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .bbs-page-btn.active {
+            background: #1e3a8a;
+            border-color: #1e3a8a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* 글쓰기 폼 영역 (토글로 열기/닫기) */
+        .bbs-write-card {
+            display: none;
+            margin-bottom: 28px;
+            padding: 22px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            border-radius: 14px;
+            background: #ffffff;
+        }
+
+        .bbs-write-card.open {
+            display: block;
+        }
+
+        .bbs-write-card h2 {
+            margin: 0 0 16px;
+            font-size: 1.2rem;
+        }
+
+        .bbs-form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .bbs-field {
+            margin-bottom: 12px;
+        }
+
+        .bbs-field label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .bbs-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .bbs-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .bbs-search-group .bbs-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="es-wrapper">
+        <header class="es-header">
+            <a class="es-brand" th:href="@{/}" href="/">
+                <span class="es-logo">ES</span>
+                <span class="es-brand-text">
+                    <strong>ES그룹 사내 포털</strong>
+                    <small>결재 · 근태 · 공지/자료 게시판</small>
+                </span>
+            </a>
+
+            <nav class="es-nav" aria-label="주요 메뉴">
+                <a class="es-nav-link" th:href="@{/board}" href="/board">게시판</a>
+                <a class="es-nav-link" th:href="@{/approval}" href="/approval">전자결재</a>
+                <a class="es-nav-link" th:href="@{/attendance}" href="/attendance">근태관리</a>
+                <a class="es-nav-link" th:href="@{/users/join}" href="/users/join">회원가입</a>
+                <!-- [변경] 비로그인 상태일 때만 상단 네비게이션 로그인 버튼 표시 -->
+                <a class="es-btn es-btn-primary" sec:authorize="isAnonymous()" th:href="@{/users/login}"
+                    href="/users/login">로그인</a>
+                <!-- [추가] 로그인 상태일 때 상단 네비게이션 로그인 버튼 대신 로그아웃 버튼 표시 -->
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                    style="display: inline;">
+                    <!-- [추가] 상단 네비게이션 로그아웃 제출 버튼 -->
+                    <button type="submit" class="es-btn es-btn-primary">로그아웃</button>
+                </form>
+            </nav>
+        </header>
+
+        <main>
+            <section class="bbs-top-bar">
+                <div>
+                    <span class="es-badge">BOARD</span>
+                    <h1>공지 / 자료 게시판</h1>
+                    <p>사내 공지사항과 업무 자료를 확인하고 새 게시글을 작성할 수 있습니다.</p>
+                </div>
+                <div class="bbs-top-actions">
+                    <!-- [변경] 비로그인 상태일 때만 상단 액션 영역 로그인 버튼 표시 -->
+                    <a class="es-btn es-btn-secondary" sec:authorize="isAnonymous()" th:href="@{/users/login}"
+                        href="/users/login">로그인</a>
+                    <!-- [추가] 로그인 상태일 때 상단 액션 영역 로그인 버튼 대신 로그아웃 버튼 표시 -->
+                    <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                        style="display: inline;">
+                        <!-- [추가] 상단 액션 영역 로그아웃 제출 버튼 -->
+                        <button type="submit" class="es-btn es-btn-secondary">로그아웃</button>
+                    </form>
+                    <button type="button" class="es-btn es-btn-primary" id="toggleWriteBtn">
+                        + 글쓰기
+                    </button>
+                </div>
+            </section>
+
+            <!-- 글쓰기 폼 (RequestBoardDto 필드: typeName, userName, pass, title, content + 첨부파일) -->
+            <section class="bbs-write-card" id="writeFormSection" aria-label="게시글 작성">
+                <h2>새 게시글 작성</h2>
+                <form th:action="@{/board/process}" action="/board/process" method="post" enctype="multipart/form-data">
+                    <div class="bbs-form-grid">
+
+                        <div class="bbs-field">
+                            <label for="typeName">게시글 유형 (typeName)</label>
+                            <select id="typeName" name="typeName" class="bbs-select" required>
+                                <option value="">선택하세요</option>
+                                <option value="공지">공지</option>
+                                <option value="자료">자료</option>
+                                <option value="일반">일반</option>
+                            </select>
+                        </div>
+
+                        <!-- 서버에서 로그인 사번(empNum)을 자동 고정하므로 사번 입력 필드 제거 -->
+
+                        <!-- 서버에서 로그인 계정의 (이름 + 직급)으로 작성자명을 자동 고정하므로 작성자 입력 필드 제거 -->
+
+                        <div class="bbs-field">
+                            <label for="pass">비밀번호 (pass)</label>
+                            <input type="password" id="pass" name="pass" class="bbs-input" placeholder="수정·삭제용 비밀번호"
+                                required />
+                        </div>
+                    </div>
+
+                    <div class="bbs-field">
+                        <label for="title">제목 (title)</label>
+                        <input type="text" id="title" name="title" class="bbs-input" placeholder="게시글 제목을 입력하세요"
+                            required />
+                    </div>
+
+                    <div class="bbs-field">
+                        <label for="content">내용 (content)</label>
+                        <textarea id="content" name="content" rows="6" class="bbs-textarea" placeholder="게시글 내용을 입력하세요"
+                            required></textarea>
+                    </div>
+
+                    <div class="bbs-field">
+                        <label for="files">첨부파일</label>
+                        <input type="file" id="files" name="files" class="bbs-input" multiple />
+                        <!-- 첨부파일 입력 칸을 동적으로 추가하는 버튼 -->
+                        <button type="button" class="es-btn es-btn-secondary" id="addFileRowBtn"
+                            style="margin-bottom: 8px;">+ 파일 추가</button>
+                        <div id="fileInputList">
+                            <div class="bbs-file-row"
+                                style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+                                <input type="file" id="files" name="files" class="bbs-input" multiple />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bbs-form-actions">
+                        <button type="button" class="es-btn es-btn-secondary" id="cancelWriteBtn">취소</button>
+                        <button type="submit" class="es-btn es-btn-primary">등록하기</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 말머리 필터 & 검색 -->
+            <section class="bbs-toolbar" aria-label="게시판 필터 및 검색">
+                <div class="bbs-tabs" role="tablist">
+                    <button type="button" class="bbs-tab active" data-type="전체">전체</button>
+                    <button type="button" class="bbs-tab" data-type="공지">공지</button>
+                    <button type="button" class="bbs-tab" data-type="자료">자료</button>
+                    <button type="button" class="bbs-tab" data-type="일반">일반</button>
+                </div>
+
+                <form class="bbs-search-group" th:action="@{/board}" action="/board" method="get">
+                    <input type="text" name="keyword" class="bbs-input" placeholder="제목 또는 작성자 검색" />
+                    <button type="submit" class="es-btn es-btn-secondary">검색</button>
+                </form>
+            </section>
+
+            <!-- 게시글 목록 테이블 -->
+            <section class="bbs-table-wrap" aria-label="게시글 목록">
+                <table class="bbs-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 72px;">번호</th>
+                            <th style="width: 90px;">말머리</th>
+                            <th>제목</th>
+                            <th style="width: 130px;">작성자</th>
+                            <th style="width: 130px;">작성일</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bbsTableBody">
+                        <th:block th:if="${!#lists.isEmpty(boardList)}">
+                            <tr th:each="post, iterStat : ${boardList}" th:attr="data-type=${post.typeName}">
+                                <td th:text="${totalsize - iterStat.index}">1</td>
+                                <td><span class="bbs-type-badge" th:text="${post.typeName}">공지</span></td>
+                                <td>
+                                    <a class="bbs-title-link" th:href="@{/board/detail(id=${post.id})}"
+                                        th:text="${post.title}">
+                                        게시글 제목
+                                    </a>
+                                </td>
+                                <td th:text="${post.userName}">작성자</td>
+                                <td th:text="${post.createdAt}">2026-12-03</td>
+                            </tr>
+                        </th:block>
+
+                        <tr th:if="${#lists.isEmpty(boardList)}">
+                            <td colspan="5" style="text-align: center; padding: 24px;">등록된 게시글이 없습니다.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- 페이지네이션 -->
+            <nav class="bbs-pagination" aria-label="페이지 이동">
+                <button type="button" class="bbs-page-btn" aria-label="이전 페이지">&lt;</button>
+                <button type="button" class="bbs-page-btn active">1</button>
+                <button type="button" class="bbs-page-btn">2</button>
+                <button type="button" class="bbs-page-btn">3</button>
+                <button type="button" class="bbs-page-btn" aria-label="다음 페이지">&gt;</button>
+            </nav>
+        </main>
+
+        <footer class="es-footer">
+            <span>© ES그룹 사내 포털</span>
+            <span>로그인 · 전자결재 · 근태관리 · 공지/자료 게시판</span>
+        </footer>
+    </div>
+
+    <script>
+        // 글쓰기 폼 열기/닫기
+        const writeFormSection = document.getElementById("writeFormSection");
+        const toggleWriteBtn = document.getElementById("toggleWriteBtn");
+        const cancelWriteBtn = document.getElementById("cancelWriteBtn");
+
+        toggleWriteBtn.addEventListener("click", () => {
+            writeFormSection.classList.toggle("open");
+            // 글쓰기 폼이 열렸을 때 + 글쓰기 버튼 숨김 처리
+            toggleWriteBtn.style.display = writeFormSection.classList.contains("open") ? "none" : "";
+        });
+
+        cancelWriteBtn.addEventListener("click", () => {
+            writeFormSection.classList.remove("open");
+            // 글쓰기 폼 닫기 시 + 글쓰기 버튼 다시 표시
+            toggleWriteBtn.style.display = "";
+        });
+
+        // 화면 확인용 말머리 탭 필터 스크립트 제거
+
+        // [추가] 첨부파일 입력 칸 동적 추가 및 삭제
+        const addFileRowBtn = document.getElementById("addFileRowBtn");
+        const fileInputList = document.getElementById("fileInputList");
+
+        if (addFileRowBtn && fileInputList) {
+            addFileRowBtn.addEventListener("click", () => {
+                // 새 첨부파일 입력 행 생성
+                const fileRow = document.createElement("div");
+                fileRow.className = "bbs-file-row";
+                fileRow.style.display = "flex";
+                fileRow.style.gap = "8px";
+                fileRow.style.alignItems = "center";
+                fileRow.style.marginBottom = "8px";
+
+                // 컨트롤러 List<MultipartFile> 바인딩을 위해 name="files" 동일하게 지정
+                const fileInput = document.createElement("input");
+                fileInput.type = "file";
+                fileInput.name = "files";
+                fileInput.className = "bbs-input";
+
+                // 추가된 행을 제거하는 삭제 버튼 생성
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "es-btn es-btn-secondary";
+                removeBtn.textContent = "삭제";
+                removeBtn.addEventListener("click", () => {
+                    fileRow.remove();
+                });
+
+                fileRow.appendChild(fileInput);
+                fileRow.appendChild(removeBtn);
+                fileInputList.appendChild(fileRow);
+            });
+        }
+
+
+
+
+    </script>
+</body>
+
+</html>

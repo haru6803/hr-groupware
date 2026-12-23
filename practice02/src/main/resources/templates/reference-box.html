@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>내 참조함 - ES그룹 사내 포털</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 24px;
+            color: #222;
+        }
+
+        .nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .nav a {
+            text-decoration: none;
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            color: #222;
+        }
+
+        .nav a.active {
+            background: #1f2937;
+            color: #fff;
+            border-color: #1f2937;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        .unread {
+            background: #fef3c7;
+            color: #92400e;
+            font-weight: bold;
+        }
+
+        .read {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .proxy {
+            background: #dbeafe;
+            color: #1e40af;
+            font-weight: bold;
+        }
+
+        .msg {
+            padding: 10px;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            margin-bottom: 12px;
+        }
+
+        .err {
+            padding: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>내 참조함</h2>
+
+    <div class="nav">
+        <a th:href="@{/approval}">기안 작성</a>
+        <a th:href="@{/approval/approval-box}">내 결재함</a>
+        <a th:href="@{/approval/draft-box}">내 기안함</a>
+        <a th:href="@{/approval/reference-box}" class="active">내 참조함</a>
+        <a th:href="@{/org}">조직도</a>
+    </div>
+
+    <div th:if="${msg}" class="msg" th:text="${msg}"></div>
+    <div th:if="${errorMsg}" class="err" th:text="${errorMsg}"></div>
+
+    <div th:if="${loginUser != null}" style="margin-bottom: 12px; font-size: 14px;">
+        로그인: <strong th:text="${loginUser.username}"></strong>
+        (<span th:text="${loginUser.dept}"></span> / <span th:text="${loginUser.position}"></span>)
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>문서번호</th>
+                <th>구분</th>
+                <th>제목</th>
+                <th>기안자</th>
+                <th>문서상태</th>
+                <th>열람여부</th>
+                <th>최초열람일시</th>
+                <th>기안일시</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:if="${referenceBoxList == null or #lists.isEmpty(referenceBoxList)}">
+                <td colspan="8" style="text-align: center; color: #6b7280;">참조된 문서가 없습니다.</td>
+            </tr>
+            <tr th:each="item : ${referenceBoxList}">
+                <td th:text="${item.docId}"></td>
+                <td th:text="${item.docType}"></td>
+                <td>
+                    <a th:href="@{/approval/detail(docId=${item.docId}, from='reference')}" th:text="${item.title}"></a>
+                    <span th:if="${item.isProxyApproved != null and item.isProxyApproved == 1}"
+                        class="badge proxy">전결</span>
+                </td>
+                <td>
+                    <span th:text="${item.drafterName}"></span>
+                    <small th:text="${item.drafterDept != null ? ' (' + item.drafterDept + ')' : ''}"></small>
+                </td>
+                <td th:text="${item.docStatus}"></td>
+                <td>
+                    <span th:if="${item.refIsRead != null and item.refIsRead == 1}" class="badge read">읽음</span>
+                    <span th:unless="${item.refIsRead != null and item.refIsRead == 1}" class="badge unread">미읽음</span>
+                </td>
+                <td th:text="${item.refReadAt != null ? #temporals.format(item.refReadAt, 'yyyy-MM-dd HH:mm') : '-'}">
+                </td>
+                <td th:text="${item.createdAt != null ? #temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+
+</html>

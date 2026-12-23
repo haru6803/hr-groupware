@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.practice.practice02.mapper.BoardMapper">
+
+    <!-- 전체 게시물 수 조회 -->
+    <select id="getTotal" resultType="int">
+        SELECT COUNT(*) FROM board
+    </select>
+
+    <!-- 게시글 저장 (INSERT) -->
+    <!-- bdto의 게터(getTypeName, getUserName, getPass, getTitle, getContent)를 통해 값이 바인딩됨 -->
+    <insert id="createBoard" parameterType="com.practice.practice02.DTO.RequestBoardDto">
+        INSERT INTO board (emp_num,type_name, user_name, pass, title, content, created_at)
+        VALUES (#{empNum},#{typeName}, #{userName}, #{pass}, #{title}, #{content}, NOW())
+    </insert>
+
+    <!-- 게시글 목록 조회 (최신 글이 위쪽에 보이도록 내림차순 정렬) -->
+    <select id="getBoardList" resultType="com.practice.practice02.DTO.ResponseBoardDto">
+        SELECT
+            id AS id,               <!-- 게시글 번호(PK) -->
+            emp_num AS empNum,
+            type_name AS typeName,  <!-- 말머리 -->
+            title AS title,         <!-- 제목 -->
+            user_name AS userName,  <!-- 작성자 -->
+            DATE_FORMAT(created_at, '%Y-%m-%d') AS createdAt <!-- 작성일 -->
+        FROM board
+        ORDER BY id DESC
+    </select>
+
+    <select id="getBoardByEmpNum" parameterType="string" resultType="com.practice.practice02.DTO.ResponseBoardDto">
+        SELECT
+            id AS id,
+            emp_num AS empNum,
+            type_name AS typeName,
+            title AS title,
+            user_name AS userName,
+            DATE_FORMAT(created_at, '%Y-%m-%d') AS createdAt,
+            content AS content
+        FROM board
+        WHERE emp_num = #{empNum}
+        ORDER BY id DESC
+        LIMIT 1
+    </select>
+
+    <!--게시글 번호(id) 기준 단건 조회 -->
+    <select id = "getBoardById" parameterType="int" 
+    resultType="com.practice.practice02.VO.BoardVO">
+
+       SELECT
+           id As id,
+           emp_num As empNum,
+           type_name As typeName,
+           title As title,
+           user_name As userName,
+           DATE_FORMAT(created_at, '%Y-%m-%d') As createdAt,
+           content As content
+
+        From board
+        where id = #{id}   
+    </select>
+
+    <!--게시글 수정 (UPDATE) -->
+    <update id="updateBoard" parameterType="com.practice.practice02.DTO.RequestBoardDto">
+        UPDATE board
+        SET type_name = #{typeName},
+            title = #{title},
+            content = #{content}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 게시글 삭제 (DELETE) -->
+    <delete id="deleteBoard" parameterType="int">
+        DELETE from board
+        where id = #{id}
+    </delete>
+
+    <!-- 게시글 저장 (INSERT) 및 생성된 PK(id) 반환 -->
+    <insert id="insert"
+        parameterType="com.practice.practice02.VO.BoardVO"
+        useGeneratedKeys="true"
+        keyProperty="id">
+    INSERT INTO board (emp_num, type_name, user_name, pass, title, content, created_at)
+    VALUES (#{empNum}, #{typeName}, #{userName}, #{pass}, #{title}, #{content}, NOW())
+    </insert>    
+
+
+
+
+
+
+
+</mapper>

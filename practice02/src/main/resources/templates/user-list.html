@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>회원 전체 목록</title>
+</head>
+
+<body>
+    <h2>회원 전체 목록</h2>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>사번</th>
+                <th>이름(사번)</th>
+                <th>직급</th>
+                <th>부서</th>
+                <th>전화번호</th>
+                <th>이메일</th>
+                <th>상세보기</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.empNum}">B00000</td>
+                <td th:text="${u.username}">하루12</td>
+                <td th:text="${u.position}">사원</td>
+                <td th:text="${u.dept}">개발팀</td>
+                <td th:text="${u.tel}">010-5555-3334</td>
+                <td th:text="${u.email}">example@gmail.com</td>
+                <td><a th:href="@{/users/detail(empNum=${u.empNum})}">상세</a></td>
+            </tr>
+        </tbody>
+    </table>
+    <br>
+    <a th:href="@{/}">메인으로 돌아가기</a>
+</body>
+
+</html>

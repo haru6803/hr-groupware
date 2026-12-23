@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+
+
+    <title th:text="${fromBox == 'draft'} ? '기안함 상세보기 - ES그룹 사내 포털' 
+          : (${fromBox == 'reference'} ? '참조함 상세보기 - ES그룹 사내 포털' 
+          : '결재 문서 상세 - ES그룹 사내 포털')">
+        결재 문서 상세 - ES그룹 사내 포털
+    </title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 24px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .info-table,
+        .line-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .info-table th,
+        .info-table td,
+        .line-table th,
+        .line-table td {
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .info-table th {
+            width: 150px;
+            background-color: #f8fafc;
+            text-align: left;
+        }
+
+        .line-table th {
+            background-color: #f8fafc;
+            text-align: center;
+        }
+
+        .line-table td {
+            text-align: center;
+        }
+
+        .content-box {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            min-height: 140px;
+        }
+
+        .btn-approval {
+            display: inline-block;
+            padding: 8px 14px;
+            background-color: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+
+        .alert-msg {
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .alert-error {
+            padding: 12px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+
+        .process-box {
+            margin-top: 20px;
+            padding: 16px;
+            background-color: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .process-box label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .comment-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 72px;
+            margin-bottom: 12px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-approve {
+            padding: 9px 18px;
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-reject {
+            padding: 9px 18px;
+            background-color: #dc2626;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <div>
+                <h2 style="margin: 0;" th:text="${fromBox == 'draft'} ? '기안함 상세보기'
+                : (${fromBox == 'reference'} ? '참조함 상세보기' : '결재 문서 상세')">결재 문서 상세</h2>
+                <small th:if="${loginUser != null}">
+                    로그인 사원: <strong th:text="${loginUser.username}">사원명</strong>
+                    (<span th:text="${loginUser.empNum}">사번</span>)
+                </small>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <a th:href="@{/approval/approval-box}" class="btn-approval">내 결재함</a>
+                <a th:href="@{/approval/draft-box}" class="btn-approval">내 기안함</a>
+                <a th:href="@{/approval/reference-box}" class="btn-approval">내 참조함</a>
+                <a th:href="@{/approval}" class="btn-approval">기안 작성</a>
+            </div>
+        </div>
+
+        <!-- 컨트롤러 RedirectAttributes 메시지 출력 -->
+        <div th:if="${msg != null}" class="alert-msg" th:text="${msg}">처리 완료 메시지</div>
+        <div th:if="${errorMsg != null}" class="alert-error" th:text="${errorMsg}">오류 메시지</div>
+
+        <table class="info-table">
+            <tr>
+                <th>문서번호</th>
+                <td th:text="${detail.docId}">1</td>
+                <th>문서상태</th>
+                <td th:text="${detail.docStatus}">PENDING</td>
+            </tr>
+            <tr>
+                <th>문서구분</th>
+                <td th:text="${detail.docType}">기안서</td>
+                <th>기안일시</th>
+                <td
+                    th:text="${detail.createdAt != null ? #temporals.format(detail.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">
+                    -</td>
+            </tr>
+            <tr>
+                <th>기안자</th>
+                <td colspan="3">
+                    <span th:text="${detail.drafterName != null ? detail.drafterName : detail.drafterEmpNum}">홍길동</span>
+                    <span th:if="${detail.drafterPosition != null}"
+                        th:text="' (' + ${detail.drafterPosition} + ')'"></span>
+                    <span th:if="${detail.drafterDept != null}" th:text="' · ' + ${detail.drafterDept}"></span>
+                </td>
+            </tr>
+            <tr>
+                <th>제목</th>
+                <td colspan="3"><strong th:text="${detail.title}">제목</strong></td>
+            </tr>
+            <tr>
+                <th>내용</th>
+                <td colspan="3">
+                    <div class="content-box" th:text="${detail.content}">본문 내용</div>
+                </td>
+            </tr>
+        </table>
+
+        <h3>결재선 진행 현황</h3>
+        <table class="line-table">
+            <thead>
+                <tr>
+                    <th>결재순서</th>
+                    <th>결재자</th>
+                    <th>부서/직급</th>
+                    <th>결재상태</th>
+                    <th>결재의견</th>
+                    <th>결재일시</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:if="${#lists.isEmpty(detail.approvalLines)}">
+                    <td colspan="6">등록된 결재선이 없습니다.</td>
+                </tr>
+                <tr th:each="line : ${detail.approvalLines}">
+                    <td th:text="${line.stepOrder} + '차'">1차</td>
+                    <td th:text="${line.approverName != null ? line.approverName : line.approverEmpNum}">결재자</td>
+                    <td
+                        th:text="${(line.approverDept != null ? line.approverDept : '-') + ' / ' + (line.approverPosition != null ? line.approverPosition : '-')}">
+                        -</td>
+                    <td th:text="${line.lineStatus}">WAITING</td>
+                    <td th:text="${line.comment != null ? line.comment : '-'}">-</td>
+                    <td
+                        th:text="${line.approvedAt != null ? #temporals.format(line.approvedAt, 'yyyy-MM-dd HH:mm') : '-'}">
+                        -</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 결재 의견 입력 및 승인 / 반려 처리 폼 -->
+
+        <!-- [수정] 기안자 본인 및 내 기안함 진입 시 승인/반려 폼 숨김 -->
+        <div class="process-box" th:if="${detail.docStatus == 'PENDING' and fromBox
+             != 'draft' and fromBox != 'reference' and  
+             (loginUser == null or detail.drafterEmpNum != loginUser.empNum)}">
+
+            <form th:action="@{/approval/process}" method="post" onsubmit="return handleProcessSubmit(event);">
+
+                <input type="hidden" name="docId" th:value="${detail.docId}" />
+                <input type="hidden" id="actionInput" name="action" value="" />
+
+                <label for="commentInput">결재 의견 (반려 시 필수 입력)</label>
+                <textarea id="commentInput" name="comment" class="comment-input"
+                    placeholder="승인 의견 또는 반려 사유를 입력하세요."></textarea>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn-approve" onclick="setActionValue('APPROVED');">승인</button>
+                    <button type="submit" class="btn-reject" onclick="setActionValue('REJECTED');">반려</button>
+                </div>
+            </form>
+        </div>
+
+
+        <!-- [문서 회수 폼] 기존 승인/반려 process-box 바로 아래 배치; 기안자 본인이고 PENDING 또는 REJECTED일 때만 노출 -->
+        <div class="process-box"
+            th:if="${loginUser != null and detail.drafterEmpNum == loginUser.empNum and (detail.docStatus == 'PENDING' or detail.docStatus == 'REJECTED')}">
+
+
+
+            <!-- @PathVariable("docId")와 매칭되는 POST /approval/{docId}/withdraw 호출 -->
+            <form th:action="@{/approval/{docId}/withdraw(docId=${detail.docId})}" method="post"
+                onsubmit="return confirm('이 문서를 회수하시겠습니까?');">
+                <div class="action-buttons">
+                    <button type="submit" class="btn-reject">문서 회수</button>
+                </div>
+            </form>
+        </div>
+
+
+        <!-- [재기안 상신 폼] 회수 폼 바로 아래 배치; 기안자 본인이고 REJECTED 또는 WITHDRAWN일 때만 노출 -->
+        <div class="process-box"
+            th:if="${loginUser != null and detail.drafterEmpNum == loginUser.empNum and (detail.docStatus == 'REJECTED' or detail.docStatus == 'WITHDRAWN')}">
+            <h3 style="margin-top: 0;">재기안 상신 (원본 결재선 유지)</h3>
+
+            <!-- @PathVariable("sourceDocId")에 원본 docId를 넘기고, 폼 입력값은 ApprovalDocVO(newDocVO)로 바인딩 -->
+            <form th:action="@{/approval/{sourceDocId}/resubmit(sourceDocId=${detail.docId})}" method="post">
+                <label for="resubmitDocType">문서구분</label>
+                <input id="resubmitDocType" type="text" name="docType" class="comment-input"
+                    style="min-height: auto; margin-bottom: 10px;" th:value="${detail.docType}" required />
+
+                <label for="resubmitTitle">제목</label>
+                <input id="resubmitTitle" type="text" name="title" class="comment-input"
+                    style="min-height: auto; margin-bottom: 10px;" th:value="${detail.title}" required />
+
+                <label for="resubmitContent">내용</label>
+                <textarea id="resubmitContent" name="content" class="comment-input" th:text="${detail.content}"
+                    required></textarea>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn-approval">재기안 상신</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- 전결 처리 폼: 기안자 본인, 기안함, 참조함 진입 제외 + PENDING 상태일 때 노출 -->
+    <div class="process-box"
+        th:if="${detail.docStatus == 'PENDING' and fromBox != 'draft' and fromBox != 'reference' and (loginUser == null or detail.drafterEmpNum != loginUser.empNum)}">
+        <h3 style="margin-top: 0;">전결 처리</h3>
+
+        <form th:action="@{/approval/{docId}/proxy(docId=${detail.docId})}" method="post"
+            onsubmit="return confirm('이 문서를 전결 처리하시겠습니까?');">
+            <label for="proxyReasonInput">전결 사유 (필수 입력)</label>
+            <textarea id="proxyReasonInput" name="proxyReason" class="comment-input" placeholder="전결 처리 사유를 입력하세요."
+                required></textarea>
+
+            <div class="action-buttons">
+                <button type="submit" class="btn-approval">전결 처리</button>
+            </div>
+        </form>
+    </div>
+
+
+
+
+    <!-- 승인/반려 구분 값 세팅 및 반려 사유 빈 값 1차 확인 스크립트 -->
+    <script>
+        function setActionValue(actionType) {
+            var actionInput = document.getElementById("actionInput");
+            if (actionInput) {
+                actionInput.value = actionType;
+            }
+        }
+
+        function handleProcessSubmit(event) {
+            var actionInput = document.getElementById("actionInput");
+            var commentInput = document.getElementById("commentInput");
+            var selectedAction = actionInput ? actionInput.value : "";
+            var commentText = commentInput ? commentInput.value.trim() : "";
+
+            if (!selectedAction) {
+                alert("처리 구분을 선택해 주세요.");
+                return false;
+            }
+
+            if (selectedAction === "REJECTED" && commentText === "") {
+                alert("반려 시 반려 사유를 입력해야 합니다.");
+                if (commentInput) {
+                    commentInput.focus();
+                }
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<!-- 전자결재 작성 및 결재선 지정 화면 템플릿 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 전자결재 페이지 메인에서 보여질 전자결재 페이지 타이틀 -->
+    <title>전자결재 | ES그룹 사내 포털</title>
+    <link rel="stylesheet" th:href="@{/css/main_style.css}" href="/css/main_style.css" />
+    <link rel="stylesheet" th:href="@{/css/approval_style.css}" href="/css/approval_style.css" />
+    <!-- 결재선 지정 및 부서 필터링용 간단 스타일 -->
+    <style>
+        .es-approval-layout {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .es-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .es-field {
+            margin-bottom: 14px;
+        }
+
+        .es-field label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .es-field input[type="text"],
+        .es-field select,
+        .es-field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+            box-sizing: border-box;
+        }
+
+        .es-candidate-list,
+        .es-line-list {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .es-user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .es-small-btn {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid #2563eb;
+            background: #2563eb;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .es-remove-btn {
+            padding: 5px 9px;
+            border-radius: 6px;
+            border: 1px solid #dc2626;
+            background: #ffffff;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-approval {
+            display: inline-block;
+            padding: 8px 14px;
+            background-color: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-approval:hover {
+            background-color: #1d4ed8;
+        }
+
+        @media (max-width: 900px) {
+            .es-approval-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="es-wrapper">
+        <!-- 포털 공통 헤더 및 분리된 내비게이션 -->
+        <header class="es-header">
+            <a class="es-brand" th:href="@{/}" href="/">
+                <span class="es-logo">ES</span>
+                <span class="es-brand-text">
+                    <strong>ES그룹 사내 포털</strong>
+                    <small>결재 · 근태 · 공지/자료 게시판</small>
+                </span>
+            </a>
+
+            <nav class="es-nav" aria-label="주요 메뉴">
+                <a class="es-nav-link" th:href="@{/board}" href="/board">게시판</a>
+                <a class="es-nav-link" th:href="@{/org}" href="/org">조직도</a>
+                <a class="es-nav-link" th:href="@{/approval}" href="/approval">전자결재</a>
+                <a class="es-nav-link" th:href="@{/attendance}" href="/attendance">근태관리</a>
+                <a class="es-nav-link" th:href="@{/users/join}" href="/users/join">회원가입</a>
+                <a class="es-btn es-btn-primary" sec:authorize="isAnonymous()" th:href="@{/users/login}"
+                    href="/users/login">로그인</a>
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                    style="display: inline;">
+                    <button type="submit" class="es-btn es-btn-primary">로그아웃</button>
+                </form>
+            </nav>
+        </header>
+
+        <main>
+            <!-- 전자결재 상단 안내 영역 -->
+            <section class="es-org-banner">
+                <div>
+                    <span class="es-badge">ELECTRONIC APPROVAL</span>
+                    <h1>전자결재 기안 작성</h1>
+                    <p>로그인한 부서를 기본으로 결재자를 선택하거나, 다른 부서 임직원을 지정해 상신할 수 있습니다.</p>
+                </div>
+                <a class="es-btn es-btn-secondary" th:href="@{/}" href="/">← 포털 메인으로</a>
+            </section>
+
+            <!-- 컨트롤러 RedirectAttributes의 msg / errorMsg 출력 영역 -->
+            <div th:if="${msg}"
+                style="margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; font-weight: 600;">
+                <span th:text="${msg}"></span> <!-- [추가] 상신 성공 메시지 출력 -->
+            </div>
+            <div th:if="${errorMsg}"
+                style="margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; font-weight: 600;">
+                <span th:text="${errorMsg}"></span> <!-- [추가] 상신 실패/검증 오류 메시지 출력 -->
+            </div>
+
+
+            <!-- 기안서 작성 폼과 결재선 지정 영역 -->
+            <form id="approvalForm" th:action="@{/approval}" action="/approval" method="post">
+                <div class="es-approval-layout">
+
+                    <!--  왼쪽: 기안 문서 기본 정보(approval_doc 매핑) -->
+                    <section class="es-panel" aria-label="기안 문서 작성">
+                        <h2>기안 문서 정보</h2>
+
+                        <!-- 기안자 표시 (로그인한 사원 정보) -->
+                        <div class="es-field">
+                            <label>기안자</label>
+                            <input type="text" readonly
+                                th:value="${loginUser != null ? loginUser.username + ' (' + (loginUser.position != null ? loginUser.position : '') + ' · ' + (loginUser.dept != null ? loginUser.dept : '') + ')' : '비로그인 상태'}" />
+                        </div>
+
+                        <!-- 문서 종류(doc_type) 선택 -->
+                        <div class="es-field">
+                            <label for="docType">문서 구분</label>
+                            <select id="docType" name="docType" required>
+                                <option value="기안서">기안서</option>
+                                <option value="휴가원">휴가원</option>
+                                <option value="지출결의서">지출결의서</option>
+                            </select>
+                        </div>
+
+                        <!-- 문서 제목(title) 입력 -->
+                        <div class="es-field">
+                            <label for="docTitle">제목</label>
+                            <input type="text" id="docTitle" name="title" placeholder="결재 문서 제목을 입력하세요" required />
+                        </div>
+
+                        <!-- 문서 본문(content) 입력 -->
+                        <div class="es-field">
+                            <label for="docContent">내용</label>
+                            <textarea id="docContent" name="content" rows="8" placeholder="상신할 내용을 입력하세요"
+                                required></textarea>
+                        </div>
+
+                        <!-- 선택한 결재자 사번(approverEmpNum) 목록이 담기는 hidden 컨테이너 -->
+                        <div id="selectedApproversHiddenInputs"></div>
+
+                        <!-- 선택한 참조자 사번(refEmpNums) 목록이 담기는 hidden 컨테이너 -->
+                        <div id="selectedReferencesHiddenInputs"></div>
+                        <button type="submit" class="es-btn es-btn-primary es-btn-lg">결재 상신하기</button>
+                    </section>
+
+                    <!-- 오른쪽: 부서 선택(내 부서 기본값 + 타 부서 선택) 및 결재선 추가 -->
+                    <aside class="es-panel" aria-label="결재선 지정">
+                        <h2>결재선 지정</h2>
+
+                        <!-- 로그인한 사원 부서(defaultDept)를 기본 선택값으로 갖는 부서 드롭다운 -->
+                        <div class="es-field">
+                            <label for="deptFilter">부서 선택 (기본값: 내 부서 / 타 부서 변경 가능)</label>
+                            <select id="deptFilter" onchange="filterCandidatesByDept()">
+                                <option value="ALL" th:selected="${defaultDept == 'ALL'}">전체 부서</option>
+                                <option th:each="deptName : ${deptList}" th:value="${deptName}" th:text="${deptName}"
+                                    th:selected="${deptName == defaultDept}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- 선택한 부서에 속한 결재자 후보 목록 -->
+                        <div class="es-field">
+                            <label>부서별 사원 목록</label>
+                            <ul id="candidateList" class="es-candidate-list">
+                                <li class="es-user-item" th:each="u : ${candidateUsers}" th:attr="data-dept=${(u.dept != null && !#strings.isEmpty(u.dept)) ? u.dept : '미지정 부서'},
+                                             data-emp-num=${u.empNum},
+                                             data-name=${u.username},
+                                             data-position=${u.position}">
+                                    <div>
+                                        <strong th:text="${u.username}">안도영</strong>
+                                        <span th:text="${u.position != null ? ' (' + u.position + ')' : ''}">
+                                            (과장)</span>
+                                        <br />
+                                        <small th:text="${(u.dept != null ? u.dept : '미지정 부서') + ' · ' + u.empNum}">인사팀
+                                            · B00001</small>
+                                    </div>
+                                    <button type="button" class="es-small-btn"
+                                        onclick="addApproverFromButton(this)">추가</button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <hr />
+
+                        <!-- 지정된 결재 순서(step_order 1, 2, 3...) 목록 -->
+                        <!-- 참조자 지정 영역 (상신 시 refEmpNums로 함께 전송) -->
+                        <div class="es-field">
+
+
+                            <label>지정된 결재 라인 (상신 순서대로 배치)</label>
+                            <ul id="approvalLineList" class="es-line-list"></ul>
+
+                            <label> 지정된 참조자 </label>
+                            <ul id="referenceList" class="es-line-list"></ul>
+                            <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+                                <select id="refCandidateSelect"
+                                    style="flex: 1; min-width: 200px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    <option value="">참조자 선택</option>
+                                    <option th:each="u : ${candidateUsers}" th:value="${u.empNum}"
+                                        th:attr="data-name=${u.username},data-position=${u.position},data-dept=${u.dept}"
+                                        th:text="${u.username + (u.position != null ? ' (' + u.position + ')' : '') + ' · ' + (u.dept != null ? u.dept : '미지정 부서') + ' · ' + u.empNum}">
+                                    </option>
+
+                                </select>
+                                <button type="button" class="es-small-btn" onclick="addReferenceFromSelect()">참조 추가
+
+                                </button>
+
+                            </div>
+                        </div>
+                    </aside>
+
+                </div>
+            </form>
+
+            <div class="approval-nav-buttons" style="display: flex; gap: 10px; margin-top: 16px;">
+                <a th:href="@{/approval}" class="btn-approval">기안 작성</a>
+                <a th:href="@{/approval/approval-box}" class="btn-approval">내 결재함</a>
+                <a th:href="@{/approval/draft-box}" class="btn-approval">내 기안함</a>
+                <a th:href="@{/approval/reference-box}" class="btn-approval">내 참조함</a>
+            </div>
+        </main>
+
+        <footer class="es-footer">
+            <span>© ES그룹 사내 포털</span>
+            <!-- 전자결재 푸터 문구 -->
+            <span>전자결재 시스템</span>
+        </footer>
+    </div>
+
+    <!-- 부서 필터링(기본값 적용 및 타 부서 전환)과 결재선 추가/삭제 스크립트 -->
+    <script th:inline="javascript">
+        //  컨트롤러에서 전달받은 로그인 사원의 기본 부서
+        const initialDept = /*[[${defaultDept}]]*/ 'ALL';
+        // 선택된 결재자 객체 배열 ({ empNum, username, position, dept })
+        const selectedApprovers = [];
+
+        // 선택된 부서 기준으로 후보 사원 목록을 보여주고 숨기는 함수(드롭다운)
+        function filterCandidatesByDept() {
+            const selectedDept = document.getElementById('deptFilter').value;
+            const items = document.querySelectorAll('#candidateList .es-user-item');
+
+            items.forEach(item => {
+                const itemDept = item.getAttribute('data-dept');
+                if (selectedDept === 'ALL' || itemDept === selectedDept) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 후보 목록의 '추가' 버튼 클릭 시 결재선에 사원 추가
+        function addApproverFromButton(buttonEl) {
+            const item = buttonEl.closest('.es-user-item');
+            const empNum = item.getAttribute('data-emp-num');
+            const username = item.getAttribute('data-name');
+            const position = item.getAttribute('data-position') || '';
+            const dept = item.getAttribute('data-dept') || '';
+
+            // 중복 결재자 방지
+            const alreadyAdded = selectedApprovers.some(person => person.empNum === empNum);
+            if (alreadyAdded) {
+                alert('이미 결재선에 추가된 임직원입니다.');
+                return;
+            }
+
+            selectedApprovers.push({ empNum, username, position, dept });
+            renderApprovalLine();
+        }
+
+        // 결재선에서 특정 순서의 결재자 제거
+        function removeApprover(index) {
+            selectedApprovers.splice(index, 1);
+            renderApprovalLine();
+        }
+
+        // 결재선 화면 목록을 폼 전송용 hidden input 과 동기화시켜준다.
+        function renderApprovalLine() {
+            const listEl = document.getElementById('approvalLineList');
+            const hiddenContainer = document.getElementById('selectedApproversHiddenInputs');
+
+            listEl.innerHTML = '';
+            hiddenContainer.innerHTML = '';
+
+            if (selectedApprovers.length === 0) {
+                listEl.innerHTML = '<li>아직 지정된 결재자가 없습니다. 부서 목록에서 추가해 주세요.</li>';
+                return;
+            }
+
+            selectedApprovers.forEach((person, idx) => {
+                const stepOrder = idx + 1;
+                const li = document.createElement('li');
+                li.className = 'es-user-item';
+                li.innerHTML = `
+                    <div>
+                        <strong>${stepOrder}차 결재</strong> · ${person.username}
+                        ${person.position ? '(' + person.position + ')' : ''}
+                        <br />
+                        <small>${person.dept} · ${person.empNum}</small>
+                    </div>
+                    <button type="button" class="es-remove-btn" onclick="removeApprover(${idx})">삭제</button>
+                `;
+                listEl.appendChild(li);
+
+                // 서버 전송 시 순서대로 결재자 사번을 받기 위한 hidden input
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'approverEmpNum';
+                input.value = person.empNum;
+                hiddenContainer.appendChild(input);
+            });
+        }
+
+        // 선택된 참조자 배열 ({ empNum, username, position, dept })
+        const selectedReferences = [];
+
+        function addReferenceFromSelect() {
+            const selectEl = document.getElementById('refCandidateSelect');
+            const empNum = selectEl.value;
+            if (!empNum) {
+                alert('추가할 참조자를 선택해 주세요.');
+                return;
+            }
+
+            // 결재선과 중복 방지
+            const inApprovers = selectedApprovers.some(person => person.empNum === empNum);
+            if (inApprovers) {
+                alert('이미 결재선에 포함된 임직원은 참조자로 추가할 수 없습니다.');
+                return;
+            }
+
+            // 참조자 중복 방지
+            const alreadyRef = selectedReferences.some(person => person.empNum === empNum);
+            if (alreadyRef) {
+                alert('이미 참조자로 추가된 임직원입니다.');
+                return;
+            }
+
+            const opt = selectEl.options[selectEl.selectedIndex];
+            selectedReferences.push({
+                empNum: empNum,
+                username: opt.getAttribute('data-name') || '',
+                position: opt.getAttribute('data-position') || '',
+                dept: opt.getAttribute('data-dept') || ''
+            });
+
+            selectEl.value = '';
+            renderReferenceList();
+        }
+
+        function removeReference(index) {
+            selectedReferences.splice(index, 1);
+            renderReferenceList();
+        }
+
+        function renderReferenceList() {
+            const listEl = document.getElementById('referenceList');
+            const hiddenContainer = document.getElementById('selectedReferencesHiddenInputs');
+
+            listEl.innerHTML = '';
+            hiddenContainer.innerHTML = '';
+
+            if (selectedReferences.length === 0) {
+                listEl.innerHTML = '<li>지정된 참조자가 없습니다.</li>';
+                return;
+            }
+
+            selectedReferences.forEach((person, idx) => {
+                const li = document.createElement('li');
+                li.className = 'es-user-item';
+                li.innerHTML = `
+                    <div>
+                        <strong>참조</strong> · ${person.username}
+                        ${person.position ? '(' + person.position + ')' : ''}
+                        <br />
+                        <small>${person.dept} · ${person.empNum}</small>
+                    </div>
+                    <button type="button" class="es-remove-btn" onclick="removeReference(${idx})">삭제</button>
+                     `;
+                listEl.appendChild(li);
+
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'refEmpNums';
+                input.value = person.empNum;
+                hiddenContainer.appendChild(input);
+            });
+
+
+
+        }
+
+
+
+
+
+
+        // 초기 화면 로드 시 로그인 사원 부서(initialDept)로 목록 필터링 및 결재선 초기화
+        document.addEventListener('DOMContentLoaded', () => {
+            const selectEl = document.getElementById('deptFilter');
+            if (initialDept && Array.from(selectEl.options).some(opt => opt.value === initialDept)) {
+                selectEl.value = initialDept;
+            }
+            filterCandidatesByDept();
+            renderApprovalLine();
+            renderReferenceList();
+        });
+    </script>
+</body>
+
+</html>

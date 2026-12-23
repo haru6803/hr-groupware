@@ -1,0 +1,116 @@
+.es-org-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 24px 30px;
+  margin-bottom: 22px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.es-org-banner h1 {
+  font-size: 25px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.es-org-banner p {
+  font-size: 14px;
+  color: #475569;
+}
+
+.es-diagram-wrap {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 28px 24px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  overflow-x: auto;
+}
+
+/* [변경] 고정 좌표 기반 도식 캔버스 */
+.es-diagram-canvas {
+  position: relative;
+  width: 1320px;
+  height: 760px;
+  margin: 0 auto;
+}
+
+/* [추가] SVG 연결선 스타일 */
+.es-org-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.es-org-lines line,
+.es-org-lines polyline {
+  stroke: #4f78c4;
+  stroke-width: 2;
+}
+
+/* 도식 노드 박스 */
+.es-node-box {
+  position: absolute;
+  z-index: 1;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: #5b82cc;
+  border: 1px solid #3c5fa3;
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(59, 95, 163, 0.16);
+  box-sizing: border-box;
+}
+
+.es-node-exec {
+  background: #4b73bf;
+  padding: 13px 16px;
+}
+
+.es-node-division {
+  background: #527ac6;
+  padding: 12px 14px;
+}
+
+.es-node-title {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* 박스 내 DB 임직원 명단 */
+.es-member-list {
+  list-style: none;
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #eff6ff;
+  text-align: left;
+}
+
+.es-member-list li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 700px) {
+  .es-org-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

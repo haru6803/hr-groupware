@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>직원 등록 / 회원가입</title>
+    <style>
+        /* 회원가입 화면 전체 배경 및 중앙 정렬 스타일 */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+            color: #1e293b;
+            padding: 20px;
+        }
+
+        /* 회원가입 카드 컨테이너 */
+        .join-card {
+            width: 100%;
+            max-width: 440px;
+            background-color: #ffffff;
+            border-radius: 14px;
+            padding: 36px 32px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            border: 1px solid #e2e8f0;
+        }
+
+        .join-header {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .join-header h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .join-header p {
+            margin: 0;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        /* 입력 항목(라벨 + 인풋) 간격 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            font-size: 14px;
+            color: #0f172a;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        /* 입력창 포커스 시 강조 스타일 */
+        .form-group input:focus,
+        .form-group select:focus {
+            background-color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        /* 가입하기 버튼 */
+        .btn-submit {
+            width: 100%;
+            height: 46px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 8px;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-submit:active {
+            transform: scale(0.99);
+        }
+
+        /* 하단 로그인 및 목록 이동 링크 영역 */
+        .join-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .join-footer a {
+            color: #475569;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .join-footer a:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="join-card">
+        <div class="join-header">
+            <h1>회원가입</h1>
+            <p>사내 포털 직원 계정 정보를 입력해 주세요.</p>
+        </div>
+
+        <!-- 기존 폼 액션 및 메서드 유지 -->
+        <form th:action="@{/users/join}" method="post">
+            <!-- RequestUsersDto.empNum 매핑 -->
+            <div class="form-group">
+                <label for="empNum">사번</label>
+                <input type="text" id="empNum" name="empNum" placeholder="예: B00050" required>
+            </div>
+
+            <!-- RequestUsersDto.username 매핑 -->
+            <div class="form-group">
+                <label for="username">이름</label>
+                <input type="text" id="username" name="username" placeholder="이름을 입력하세요" required>
+            </div>
+
+            <!-- RequestUsersDto.password 매핑 -->
+            <div class="form-group">
+                <label for="password">비밀번호</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+
+            <!-- RequestUsersDto.position 매핑 -->
+            <div class="form-group">
+                <label for="position">직급</label>
+                <select id="position" name="position" required>
+                    <option value="">직급 선택</option>
+                    <option value="사원">사원</option>
+                    <option value="대리">대리</option>
+                    <option value="과장">과장</option>
+                    <option value="차장">차장</option>
+                    <option value="부장">부장</option>
+                    <option value="이사">이사</option>
+                    <option value="사장">사장</option>
+                    <option value="대표이사">대표이사</option>
+                </select>
+            </div>
+
+            <!-- RequestUsersDto.dept 매핑 -->
+            <div class="form-group">
+                <label for="dept">부서</label>
+                <input type="text" id="dept" name="dept" placeholder="예: 플랫폼개발팀" required>
+            </div>
+
+            <!-- RequestUsersDto.tel 매핑 -->
+            <div class="form-group">
+                <label for="tel">전화번호</label>
+                <input type="tel" id="tel" name="tel" placeholder="010-0000-0000" required>
+            </div>
+
+            <!-- RequestUsersDto.email 매핑 -->
+            <div class="form-group">
+                <label for="email">이메일</label>
+                <input type="email" id="email" name="email" placeholder="예: name@esgroup.com" required>
+            </div>
+
+            <button type="submit" class="btn-submit">가입하기</button>
+        </form>
+
+        <div class="join-footer">
+            <a th:href="@{/users/list}">직원 목록 보기</a>
+            <a th:href="@{/users/login}">로그인 페이지로 이동</a>
+        </div>
+    </main>
+</body>
+
+</html>

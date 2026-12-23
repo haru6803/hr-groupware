@@ -1,0 +1,470 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    "Pretendard",
+    "Malgun Gothic",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background:
+    radial-gradient(circle at 85% 5%, rgba(37, 99, 235, 0.08), transparent 42%),
+    radial-gradient(
+      circle at 10% 15%,
+      rgba(14, 165, 233, 0.07),
+      transparent 38%
+    ),
+    #f8fafc;
+  color: #0f172a;
+  line-height: 1.55;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+.es-wrapper {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 24px 20px 52px;
+}
+
+/* 상단 헤더: 밝고 정돈된 모던 클린 스타일 */
+.es-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 14px 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.es-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.es-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.22);
+}
+
+.es-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.es-brand-text strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+}
+
+.es-brand-text small {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.es-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.es-nav-link {
+  padding: 9px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.es-nav-link:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* 버튼 */
+.es-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.es-btn:active {
+  transform: translateY(1px);
+}
+
+.es-btn-lg {
+  padding: 13px 22px;
+  font-size: 15px;
+}
+
+.es-btn-primary {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+}
+
+.es-btn-primary:hover {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+}
+
+.es-btn-secondary {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #dbe3ee;
+}
+
+.es-btn-secondary:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+/* 히어로 영역 */
+.es-hero {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 28px;
+  align-items: center;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 24px;
+  padding: 36px;
+  margin-bottom: 22px;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+}
+
+.es-badge {
+  display: inline-flex;
+  align-items: center;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #dbeafe;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.es-hero h1 {
+  font-size: 33px;
+  line-height: 1.28;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.5px;
+  margin-bottom: 14px;
+}
+
+.es-hero p {
+  font-size: 15px;
+  color: #475569;
+  max-width: 540px;
+  margin-bottom: 24px;
+}
+
+.es-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* 로그인 사용자 프로필 카드 (기존 주요 업무 흐름 영역 대체) */
+.es-profile-card {
+  background: linear-gradient(155deg, #f8fbff 0%, #eef4ff 100%);
+  border: 1px solid #dbeafe;
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.es-profile-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.es-profile-status {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #a7f3d0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.es-profile-status-guest {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.es-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.es-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.es-avatar-frame {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  padding: 3px;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.14);
+  flex-shrink: 0;
+}
+
+.es-avatar-guest {
+  border-color: #e2e8f0;
+  box-shadow: none;
+}
+
+.es-avatar-svg {
+  width: 100%;
+  height: 100%;
+  border-radius: 17px;
+  display: block;
+}
+
+.es-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.es-profile-meta strong {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+}
+
+.es-profile-meta span {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.es-profile-sub {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+/* [추가] 사번 / 부서 / 이메일 상세 정보 영역 */
+.es-profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+}
+
+.es-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.es-detail-row dt {
+  color: #64748b;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.es-detail-row dd {
+  color: #0f172a;
+  font-weight: 600;
+  text-align: right;
+  word-break: break-all;
+}
+
+.es-profile-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #dbeafe;
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.es-profile-logout {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.es-profile-logout:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+/* 기능 카드 4개 */
+.es-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.es-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.es-card:hover {
+  transform: translateY(-3px);
+  border-color: #bfdbfe;
+  box-shadow: 0 12px 24px rgba(37, 99, 235, 0.08);
+}
+
+.es-card-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2563eb;
+  letter-spacing: 0.6px;
+}
+
+.es-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.es-card p {
+  font-size: 14px;
+  color: #64748b;
+  flex-grow: 1;
+}
+
+.es-card-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1d4ed8;
+  transition: color 0.15s ease;
+}
+
+.es-card-link:hover {
+  color: #0284c7;
+}
+
+/* 푸터 */
+.es-footer {
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+@media (max-width: 960px) {
+  .es-hero {
+    grid-template-columns: 1fr;
+    padding: 26px;
+  }
+
+  .es-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .es-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .es-hero h1 {
+    font-size: 26px;
+  }
+
+  .es-grid {
+    grid-template-columns: 1fr;
+  }
+}

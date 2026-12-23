@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<!-- [변경] Spring Security Thymeleaf 네임스페이스 선언 추가 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ES그룹 사내 포털 | 결재·근태·게시판</title>
+    <link rel="stylesheet" th:href="@{/css/main_style.css}" href="/css/main_style.css" />
+</head>
+
+<body>
+    <div class="es-wrapper">
+        <header class="es-header">
+            <a class="es-brand" th:href="@{/}" href="/">
+                <span class="es-logo">ES</span>
+                <span class="es-brand-text">
+                    <strong>ES그룹 사내 포털</strong>
+                    <small>결재 · 근태 · 공지/자료 게시판</small>
+                </span>
+            </a>
+
+            <nav class="es-nav" aria-label="주요 메뉴">
+                <a class="es-nav-link" th:href="@{/board}" href="/board">게시판</a>
+                <a class="es-nav-link" th:href="@{/org}" href="/org">조직도</a>
+                <a class="es-nav-link" th:href="@{/approval}" href="/approval">전자결재</a>
+                <a class="es-nav-link" th:href="@{/attendance}" href="/attendance">근태관리</a>
+                <a class="es-nav-link" th:href="@{/users/join}" href="/users/join">회원가입</a>
+                <!-- [변경] 비로그인 상태일 때만 로그인 버튼 표시 -->
+                <a class="es-btn es-btn-primary" sec:authorize="isAnonymous()" th:href="@{/users/login}"
+                    href="/users/login">로그인</a>
+                <!-- [추가] 로그인 상태일 때 상단 네비게이션에 로그아웃 버튼 표시 -->
+                <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                    style="display: inline;">
+                    <!-- [추가] 로그인 상태 전환용 로그아웃 제출 버튼 -->
+                    <button type="submit" class="es-btn es-btn-primary">로그아웃</button>
+                </form>
+            </nav>
+        </header>
+
+        <main>
+            <section class="es-hero">
+                <div>
+                    <span class="es-badge">ES GROUP INTRANET</span>
+                    <h1>사내 결재와 근태,<br />공지·자료를 한곳에서</h1>
+                    <p>
+                        ES그룹 임직원을 위한 업무 포털입니다. 회원가입으로 계정을 만든 뒤 결재와 근태를 관리하고,
+                        공지 및 자료 게시판에서 필요한 소식과 문서를 확인하세요.
+                    </p>
+                    <div class="es-hero-actions">
+                        <!-- [변경] 비로그인 상태일 때만 메인 히어로 로그인 버튼 표시 -->
+                        <a class="es-btn es-btn-primary es-btn-lg" sec:authorize="isAnonymous()"
+                            th:href="@{/users/login}" href="/users/login">
+                            로그인 하기
+                        </a>
+                        <!-- [추가] 로그인 상태일 때 메인 히어로 로그인 버튼을 로그아웃으로 전환 -->
+                        <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                            style="display: inline;">
+                            <!-- [추가] 메인 히어로 로그아웃 제출 버튼 -->
+                            <button type="submit" class="es-btn es-btn-primary es-btn-lg">
+                                로그아웃 하기
+                            </button>
+                        </form>
+                        <a class="es-btn es-btn-secondary es-btn-lg" th:href="@{/board}" href="/board">
+                            게시판 바로가기
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 기존 주요 업무 흐름 패널 대신 로그인 사용자 프로필 카드(가상 프로필 이미지 + 이름/직책) 배치 -->
+                <aside class="es-profile-card" aria-label="로그인 사용자 정보">
+                    <div sec:authorize="isAuthenticated()" class="es-profile-inner">
+                        <span class="es-profile-status">
+                            <span class="es-status-dot"></span>
+                            접속 중
+                        </span>
+                        <div class="es-profile-head">
+                            <!-- 가상 프로필 아바타 (SVG 일러스트) -->
+                            <div class="es-avatar-frame" aria-hidden="true">
+                                <svg class="es-avatar-svg" viewBox="0 0 80 80" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="40" cy="40" r="40" fill="url(#esAvatarGrad)" />
+                                    <circle cx="40" cy="31" r="13" fill="#ffffff" fill-opacity="0.95" />
+                                    <path d="M16 67C18.5 55.5 28.2 49 40 49C51.8 49 61.5 55.5 64 67" fill="#ffffff"
+                                        fill-opacity="0.95" />
+                                    <defs>
+                                        <linearGradient id="esAvatarGrad" x1="8" y1="8" x2="72" y2="72"
+                                            gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#2563EB" />
+                                            <stop offset="1" stop-color="#0EA5E9" />
+                                        </linearGradient>
+                                    </defs>
+                                </svg>
+                            </div>
+                            <div class="es-profile-meta">
+                                <!-- DB에서 조회한 loginUser의 이름 + 직급 표시 -->
+                                <strong th:text="${loginUser != null ? loginUser.username + (loginUser.position != null &&
+                                 !#strings.isEmpty(loginUser.position) ? ' ' + loginUser.position : '') 
+                                 : #authentication.name}">사용자</strong>
+                                <span class="es-profile-sub">사내 포털 임직원 계정</span>
+                            </div>
+                        </div>
+
+                        <!-- 사번 / 부서 / 이메일 정보 목록 -->
+                        <dl class="es-profile-details">
+                            <div class="es-detail-row">
+                                <dt>사번</dt>
+                                <dd
+                                    th:text="${loginUser != null && loginUser.empNum != null && !#strings.isEmpty(loginUser.empNum) ? loginUser.empNum : '정보 없음'}">
+                                    B00001</dd>
+                            </div>
+                            <div class="es-detail-row">
+                                <dt>부서</dt>
+                                <dd
+                                    th:text="${loginUser != null && loginUser.dept != null && !#strings.isEmpty(loginUser.dept) ? loginUser.dept : '미지정'}">
+                                    경영지원팀</dd>
+                            </div>
+                            <div class="es-detail-row">
+                                <dt>이메일</dt>
+                                <dd
+                                    th:text="${loginUser != null && loginUser.email != null && !#strings.isEmpty(loginUser.email) ? loginUser.email : '등록된 이메일 없음'}">
+                                    user@esgroup.co.kr</dd>
+                            </div>
+                        </dl>
+
+
+
+
+
+                        <div class="es-profile-footer">
+                            <span>사내 포털 세션 활성화됨</span>
+                            <form th:action="@{/logout}" action="/logout" method="post" style="display: inline;">
+                                <button type="submit" class="es-profile-logout">로그아웃</button>
+                            </form>
+                        </div>
+                    </div>
+
+
+                    <div sec:authorize="isAnonymous()" class="es-profile-inner">
+                        <span class="es-profile-status es-profile-status-guest">로그인이 필요합니다</span>
+                        <div class="es-profile-head">
+                            <div class="es-avatar-frame es-avatar-guest" aria-hidden="true">
+                                <svg class="es-avatar-svg" viewBox="0 0 80 80" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="40" cy="40" r="40" fill="#E2E8F0" />
+                                    <circle cx="40" cy="31" r="13" fill="#64748B" />
+                                    <path d="M16 67C18.5 55.5 28.2 49 40 49C51.8 49 61.5 55.5 64 67" fill="#64748B" />
+                                </svg>
+                            </div>
+                            <div class="es-profile-meta">
+                                <strong>방문자 계정</strong>
+                                <span>로그인 후 개인 프로필이 표시됩니다.</span>
+                            </div>
+                        </div>
+                        <div class="es-profile-footer">
+                            <a th:href="@{/users/login}" href="/users/login" class="es-card-link">로그인 화면으로 이동 →</a>
+                        </div>
+                    </div>
+    </div>
+    </aside>
+    </section>
+
+    <section class="es-grid" aria-label="포털 메뉴 카드">
+        <article class="es-card">
+            <span class="es-card-tag">01 · LOGIN</span>
+            <!-- 로그인 상태일 때 카드 제목을 로그아웃으로 전환 -->
+            <h3 sec:authorize="isAnonymous()">로그인</h3>
+            <!-- 로그인 상태 카드 제목 -->
+            <h3 sec:authorize="isAuthenticated()">로그아웃</h3>
+            <!-- 로그인 상태일 때 카드 설명 전환 -->
+            <p sec:authorize="isAnonymous()">사번과 비밀번호를 입력해 사내 포털에 접속합니다.</p>
+            <!-- 로그인 상태 카드 설명 -->
+            <p sec:authorize="isAuthenticated()">현재 세션을 종료하고 사내 포털에서 로그아웃합니다.</p>
+            <!--  비로그인 상태일 때만 로그인 열기 링크 표시 -->
+            <a class="es-card-link" sec:authorize="isAnonymous()" th:href="@{/users/login}" href="/users/login">로그인 열기
+                →</a>
+            <!--  로그인 상태일 때 카드 내 로그아웃 실행 폼 표시 -->
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" action="/logout" method="post"
+                style="display: inline;">
+                <!-- 카드 내 로그아웃 실행 버튼 -->
+                <button type="submit" class="es-card-link"
+                    style="background: none; border: none; padding: 0; font: inherit; cursor: pointer;">로그아웃 하기
+                    →</button>
+            </form>
+        </article>
+
+        <article class="es-card">
+            <span class="es-card-tag">02 · BOARD</span>
+            <h3>공지 / 자료 게시판</h3>
+            <p>사내 공지사항과 업무 자료 게시글을 보고 작성합니다.</p>
+            <a class="es-card-link" th:href="@{/board}" href="/board">게시판 열기 →</a>
+        </article>
+
+        <article class="es-card">
+            <span class="es-card-tag">03 · APPROVAL</span>
+            <h3>사내 결재</h3>
+            <p>기안서·휴가원·지출 결의서 결재 흐름을 관리합니다.</p>
+            <a class="es-card-link" th:href="@{/approval}" href="/approval">결재 메뉴 보기 →</a>
+        </article>
+
+        <article class="es-card">
+            <span class="es-card-tag">04 · ATTENDANCE</span>
+            <h3>근태 관리</h3>
+            <p>일별 출·퇴근 기록과 근무 일정을 깔끔하게 관리합니다.</p>
+            <a class="es-card-link" th:href="@{/attendance}" href="/attendance">근태 메뉴 보기 →</a>
+        </article>
+
+        <!-- 조직도 메뉴 카드 -->
+        <article class="es-card">
+            <span class="es-card-tag">05 · ORG CHART</span>
+            <h3>조직도</h3>
+            <p>부서별 계층 구조와 소속 임직원 정보를 확인합니다.</p>
+            <a class="es-card-link" th:href="@{/org}" href="/org">조직도 보기 →</a>
+        </article>
+
+
+    </section>
+    </main>
+
+    <footer class="es-footer">
+        <span>© ES그룹 사내 포털</span>
+        <span>로그인 · 전자결재 · 근태관리 · 공지/자료 게시판</span>
+    </footer>
+    </div>
+</body>
+
+</html>
