@@ -3,10 +3,13 @@ package com.practice.practice02.controller;
 import java.io.File;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 //로그인 사용자 사번(Principal) 및 회원 정보 조회(UsersService, UsersVO)를 위한 import
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -34,6 +37,7 @@ import lombok.RequiredArgsConstructor;
 
 
 
+
 @Controller
 @RequestMapping("/board")
 @RequiredArgsConstructor   //멤버변수에서 final로 작성된 변수는 컨테이너로 부터 주소를 주입시켜 줌  
@@ -51,7 +55,9 @@ public class BoardController {
 
     // 로그인한 사용자의 이름(username)과 직급(position)을 조회하기 위한 UsersService 주입
     private final UsersService usersService;
-    private final String UPLOAD_DIR = "c:/upload/";
+   
+    @Value("${upload.base-dir}")
+    private String uploadBaseDir;
 
 
     
@@ -219,10 +225,18 @@ public class BoardController {
         throws Exception {  //다음 메서드 실행중 예외 발생시 500번에러로 넘기는 등 얘를 호출한 스프링MVC에게 던지겠다.
 
         
-        File file = new File(UPLOAD_DIR + savedName); //서버 저장 경로
-        if (!file.exists()){
+        // [수정] 설정값(uploadBaseDir) 기반 경로 조합 및 상위 경로 탈출(../) 방어
+        Path baseDir = Paths.get(uploadBaseDir).toAbsolutePath().normalize();
+        Path filePath = baseDir.resolve(savedName).normalize();
+        if(!filePath.startsWith(baseDir)){
+            return ResponseEntity.badRequest().build();
+        }
+        
+        File file = filePath.toFile();
+        if(!file.exists()){
             return ResponseEntity.notFound().build();
         }
+        
         
         // Resource 생성
         Resource resource = new FileSystemResource(file); //FileSystemResource은 유통의 의미.. 
