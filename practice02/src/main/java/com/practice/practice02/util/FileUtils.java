@@ -16,8 +16,17 @@ import org.springframework.web.multipart.MultipartFile;
 @Component  //스프링이 자동으로 객체를 만들어 줌. 컴포넌트 어노테이션은 기본 싱글톤
 public class FileUtils {
 
-    //기본 업로드 경로
-    private static final String BASE_UPLOAD_DIR = "C:/upload";
+    // 기본 업로드 경로 (Render/로컬 환경변수 우선, 미설정 시 OS별 기본 경로 사용)
+    private static final String BASE_UPLOAD_DIR = resolveBaseUploadDir();
+
+    private static String resolveBaseUploadDir() {
+        String envUploadDir = System.getenv("UPLOAD_BASE_DIR");
+        if (envUploadDir != null && !envUploadDir.isBlank()) {
+            return envUploadDir;
+        }
+        String osName = System.getProperty("os.name", "").toLowerCase();
+        return osName.contains("win") ? "D:/practice02/uploads-test" : "/tmp/upload";
+    }
 
     //허용할 확장자(소문자)
     private static final List<String> ALLOWED_EXTENSIONS = Arrays.asList(
